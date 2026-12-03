@@ -1,0 +1,104 @@
+# Save as .github/workflows/build-mm-feeds.yml in ff-ca-mmm/top-articles-feed
+# Rebuilds the Market Munchies RSS feeds and commits them only when something
+# actually changed. Free: public repos are excluded from the 2026 GitHub
+# Actions pricing changes.
+name: Build Market Munchies feeds
+
+on:
+  schedule:
+    # Every 2 hours. Cron here is UTC and does NOT follow US daylight saving,
+    # but at this frequency the drift doesn't matter.
+    - cron: "0 */2 * * *"
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mm-feeds
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install --quiet requests feedparser
+
+      # Proves the extraction logic still matches the live markup before any
+      # feed is written. Fixtures only - no network.
+      - name: Parser self-test
+        run: python3 test_parse.py
+
+      # Prints the real bylines, categories and any missing images into the
+      # Actions log. Read this on the first run - it tells you what the site's
+      # taxonomy actually is right now.
+      - name: Audit what the scraper sees
+        run: python3 mm_rss.py --audit --limit 25
+
+      - name: Build all-articles feed
+        run: |
+          python3 mm_rss.py \
+            --min-items 5 \
+            --out market-munchies-rss.xml \
+            --feed-url https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-rss.xml \
+            --feed-title "Market Munchies" \
+            --feed-description "Markets, business and finance coverage from Market Munchies."
+
+      # House-written only. This is the licensing-safe feed: it drops the
+      # Reuters wire items, which carry a Thomson Reuters copyright line.
+      - name: Build house-only feed
+        run: |
+          python3 mm_rss.py \
+            --exclude-authors "Reuters" \
+            --min-items 2 \
+            --out market-munchies-house-rss.xml \
+            --feed-url https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-house-rss.xml \
+            --feed-title "Market Munchies - Original Reporting" \
+            --feed-description "Analysis and original reporting from the Market Munchies newsroom."
+
+      - name: Build Reuters-only feed
+        run: |
+          python3 mm_rss.py \
+            --include-authors "Reuters" \
+            --min-items 1 \
+            --out market-munchies-reuters-rss.xml \
+            --feed-url https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-reuters-rss.xml \
+            --feed-title "Market Munchies - Market News" \
+            --feed-description "Wire market news carried on Market Munchies."
+
+      - name: Validate before committing
+        run: |
+          python3 - <<'EOF'
+          import feedparser, sys
+          for f in ["market-munchies-rss.xml",
+                    "market-munchies-house-rss.xml",
+                    "market-munchies-reuters-rss.xml"]:
+              d = feedparser.parse(open(f, encoding="utf-8").read())
+              if d.bozo:
+                  sys.exit(f"{f}: malformed - {d.bozo_exception}")
+              if not d.entries:
+                  sys.exit(f"{f}: zero items, refusing to publish an empty feed")
+              missing = [e.title for e in d.entries if not e.get("enclosures")]
+              if missing:
+                  print(f"WARNING {f}: {len(missing)} items without an image")
+              print(f"ok {f}: {len(d.entries)} items")
+          EOF
+
+      - name: Commit if changed
+        run: |
+          git config user.name  "mm-feed-bot"
+          git config user.email "actions@github.com"
+          git add -- market-munchies-*.xml
+          if git diff --staged --quiet; then
+            echo "No feed changes."
+          else
+            git commit -m "Refresh Market Munchies feeds ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
