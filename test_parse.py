@@ -183,6 +183,97 @@ check("pubDates are STABLE across rebuild",
 check("guids are stable", sorted(e.id for e in d2.entries),
       sorted(e.id for e in d.entries))
 
+# --- CMS API path ----------------------------------------------------------
+# The public site's CDN refuses datacenter traffic, but the Payload CMS behind
+# it serves the same articles as JSON. This is the preferred source, so the
+# mapping from a Payload doc to a feed item is worth pinning down.
+print("\n--- CMS API mapping ---")
+
+CMS_DOC = {
+    "id": 7052,
+    "tenant": {"id": 1, "name": "Market Munchies"},
+    "title": "US private payrolls increase moderately in November, ADP says",
+    "slug": "us-private-payrolls-increase-moderately-in-november-adp-says",
+    "excerpt": "ADP says US private employers added 76,000 jobs in November.",
+    "author": {"id": 3, "name": "Reuters", "slug": "reuters"},
+    "category": {"id": 4, "name": "Market News", "slug": "market-news"},
+    "featuredImage": {
+        "id": 99, "alt": "x", "mimeType": "image/png",
+        "url": "/api/media/file/300x300-560.300x300", "width": 300,
+        "sizes": {
+            "thumbnail": {"url": "/api/media/file/thumb.png", "width": 400},
+            "card": {"url": "/api/media/file/card.png", "width": 768},
+            "feature": {"url": "https://cdn.example.com/feature.png", "width": 1280},
+        }},
+    "readTime": 1,
+    "publishedAt": "2026-12-04T11:30:00.000Z",
+    "visibility": "public",
+    "_status": "published",
+    "seo": {"description": "seo fallback"},
+}
+
+c = mm_rss.article_from_doc(CMS_DOC)
+check("maps title", c["title"], CMS_DOC["title"])
+check("maps slug", c["slug"], CMS_DOC["slug"])
+check("maps byline from author.name", c["author"], "Reuters")
+check("maps category from category.name", c["category"], "Market News")
+check("maps excerpt", c["excerpt"], CMS_DOC["excerpt"])
+check("keeps real ISO timestamp", c["pubdate_iso"], "2026-12-04T11:30:00.000Z")
+check("derives display date in ET", c["date"], "Dec 04, 2026")
+check("picks smallest rendition >= 1200", c["image_abs"], "https://cdn.example.com/feature.png")
+check("carries mime type", c["image_mime"], "image/png")
+
+print("\n--- CMS filtering rules ---")
+def variant(**kw):
+    d = dict(CMS_DOC); d.update(kw); return d
+
+check("other tenant dropped",
+      mm_rss.article_from_doc(variant(tenant={"id": 2, "name": "Build with AI"})), None)
+check("draft dropped", mm_rss.article_from_doc(variant(_status="draft")), None)
+check("non-public dropped", mm_rss.article_from_doc(variant(visibility="private")), None)
+check("missing publishedAt dropped", mm_rss.article_from_doc(variant(publishedAt=None)), None)
+check("published+public kept", mm_rss.article_from_doc(variant()) is not None, True)
+
+print("\n--- Relative image URLs get the CMS host ---")
+rel = variant(featuredImage={"url": "/api/media/file/small.png", "width": 300,
+                             "mimeType": "image/png",
+                             "sizes": {"thumbnail": {"url": "/api/media/file/t.png",
+                                                     "width": 400}}})
+cr = mm_rss.article_from_doc(rel)
+check("relative becomes absolute", cr["image_abs"],
+      "https://media-platform-cms.vercel.app/api/media/file/t.png")
+check("  falls back to largest when none reach target",
+      cr["image_abs"].endswith("t.png"), True)
+
+print("\n--- Feed from CMS docs ---")
+doc2 = variant(id=7053, slug="second-story", title="Second Story",
+               author={"name": "Market Munchies"},
+               publishedAt="2026-12-04T09:15:00.000Z")
+cms_arts = [mm_rss.article_from_doc(CMS_DOC), mm_rss.article_from_doc(doc2)]
+cx = mm_rss.build_feed(cms_arts, "https://example.com/f.xml")
+dc = feedparser.parse(cx)
+check("builds valid feed", dc.bozo, False)
+check("two entries", len(dc.entries), 2)
+check("exact CMS timestamps preserved, no anchor-hour guessing",
+      dc.entries[0].published, "Fri, 04 Dec 2026 11:30:00 +0000")
+check("newest first", dc.entries[0].title, CMS_DOC["title"])
+check("enclosure uses the CMS image",
+      dc.entries[0].enclosures[0]["href"], "https://cdn.example.com/feature.png")
+check("Reuters still filterable",
+      len([a for a in cms_arts if a["author"] != "Reuters"]), 1)
+
+# CMS-sourced feeds must survive the reuse round-trip too.
+tmp2 = os.path.join(tempfile.mkdtemp(), "cms.xml")
+open(tmp2, "w", encoding="utf-8").write(cx)
+k2 = mm_rss.load_existing(tmp2)
+rk = k2["https://modemarketmunchies.com/articles/" + CMS_DOC["slug"]]
+check("reuse keeps absolute CMS image", rk["image_abs"], "https://cdn.example.com/feature.png")
+re_built = feedparser.parse(mm_rss.build_feed(list(k2.values()), "https://example.com/f.xml"))
+check("CMS pubDates stable across rebuild",
+      sorted(e.published for e in re_built.entries),
+      sorted(e.published for e in dc.entries))
+
+
 print()
 if fails:
     print(f"FAILURES ({len(fails)}): {fails}")
