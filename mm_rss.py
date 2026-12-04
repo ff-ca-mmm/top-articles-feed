@@ -11,37 +11,43 @@ Featured images are emitted THREE ways for maximum ESP compatibility:
   <media:content>   - what beehiiv's RSS block reads for thumbnails
   <content:encoded> - leading <img>; fallback for tools that scrape the body
 
+BEING POLITE IS THE WHOLE GAME. The site rate-limits (HTTP 429), so this
+client: spaces its requests, backs off and honours Retry-After, reuses
+already-known articles from the previous feed instead of re-fetching them,
+and scrapes once for all feed variants. A steady-state refresh costs one
+homepage request plus one per genuinely new article.
+
 Modes:
-  scrape (default)      - live fetch; needs outbound egress to the site
-  --audit               - scrape, then PRINT what was found per article and
-                          exit without writing a feed. Run this first.
-  --from-seed FILE      - build from a captured JSON snapshot; no network
+  --audit               - scrape, print what was found, write no feed
+  --dump-json FILE      - save the scrape so feeds can be built without refetching
+  --from-seed FILE      - build from a saved scrape; no network
+  --reuse FILE          - skip re-fetching articles already in this feed
 
 Usage:
-  python3 mm_rss.py --audit
-  python3 mm_rss.py --out rss.xml
-  python3 mm_rss.py --exclude-authors Reuters --out house.xml
+  python3 mm_rss.py --audit --reuse market-munchies-rss.xml
+  python3 mm_rss.py --dump-json articles.json --reuse market-munchies-rss.xml
+  python3 mm_rss.py --from-seed articles.json --exclude-authors Reuters --out house.xml
 """
 
 import argparse
 import html
 import json
+import random
 import re
 import sys
+import time
 import urllib.parse
 from datetime import datetime, timedelta
-from email.utils import format_datetime
+from email.utils import format_datetime, parsedate_to_datetime
 from xml.sax.saxutils import escape, quoteattr
 from zoneinfo import ZoneInfo
 
 BASE = "https://modemarketmunchies.com"
 TZ = ZoneInfo("America/New_York")
 
-# Market Munchies is Mode's own property, but it sits behind a WAF that looks
-# like it refuses clients identifying themselves as scripts. These are ordinary
-# browser headers. Override with --user-agent if the block changes shape.
-# robots.txt disallows /api/ - we only ever request the homepage and
-# /articles/* pages, both of which are permitted.
+# The site rate-limits rather than challenging identity, so these headers are
+# about looking like a normal client, not about evading anything. robots.txt
+# disallows /api/ - only the homepage and /articles/* are ever requested.
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 HEADERS = {
@@ -56,20 +62,18 @@ HEADERS = {
     "Upgrade-Insecure-Requests": "1",
 }
 
-# Articles carry only a date, never a clock time. To keep same-day items in a
-# stable, correct order we anchor them at this hour and step backwards a minute
-# per position, so homepage order survives into the feed.
-ANCHOR_HOUR = 12
-
+ANCHOR_HOUR = 12          # articles carry a date but no clock time
 MIDDOT = "·"
+DELAY = 2.0               # seconds between requests; --delay overrides
 
-# "Reuters·Dec 2, 2026·1 min read" / "Market Munchies·Dec 2, 2026·5 min read"
 DATE_RE = re.compile(
     r"([A-Z][a-z]{2}\s+\d{1,2},\s+\d{4})\s*" + MIDDOT + r"\s*(\d+)\s*min read")
 IMG_RE = re.compile(r"/_next/image\?url=(%2Fapi%2Fmedia%2Ffile%2F[^&\"'\s<>]+)")
-# Many media filenames embed their native size, e.g. "Dec 2 hero-1600x900.png"
-# or "300x300-560.300x300". Used to avoid upscaling small source art.
 NATIVE_SIZE_RE = re.compile(r"(\d{3,4})x(\d{3,4})")
+
+
+class Blocked(RuntimeError):
+    """The site refused this client outright, rather than erroring."""
 
 
 # ---------------------------------------------------------------- helpers
@@ -100,52 +104,100 @@ def meta_description(doc):
     return html.unescape(m.group(1)).strip() if m else ""
 
 
+def native_width_of(encoded_path):
+    if not encoded_path:
+        return None
+    name = urllib.parse.unquote(urllib.parse.unquote(encoded_path))
+    sm = NATIVE_SIZE_RE.search(name)
+    return int(sm.group(1)) if sm else None
+
+
+# ---------------------------------------------------------------- fetching
+
+_SESSION = None
+_last_request = [0.0]
+
+
+def _session():
+    global _SESSION
+    if _SESSION is None:
+        import requests
+        _SESSION = requests.Session()
+        _SESSION.headers.update(HEADERS)
+    return _SESSION
+
+
+def _polite_wait():
+    """Space requests out. The site 429s an unthrottled client."""
+    gap = time.monotonic() - _last_request[0]
+    remaining = DELAY - gap
+    if remaining > 0:
+        time.sleep(remaining + random.uniform(0, 0.4))
+    _last_request[0] = time.monotonic()
+
+
+def _get(url, timeout=25, max_retries=4):
+    s = _session()
+    for attempt in range(max_retries + 1):
+        _polite_wait()
+        r = s.get(url, timeout=timeout)
+
+        if r.status_code == 429:
+            retry_after = r.headers.get("Retry-After")
+            try:
+                wait = float(retry_after)
+            except (TypeError, ValueError):
+                wait = min(120, 5 * (2 ** attempt))
+            if attempt < max_retries:
+                print(f"  429 rate limited, waiting {wait:.0f}s "
+                      f"(attempt {attempt + 1}/{max_retries})", file=sys.stderr)
+                time.sleep(wait)
+                continue
+            raise Blocked(
+                f"HTTP 429 from {url} after {max_retries} retries.\n"
+                f"  The site is rate limiting this client. This is about how\n"
+                f"  OFTEN we ask, not who we are - a different User-Agent will\n"
+                f"  not help. Options: raise --delay, lower --limit, use\n"
+                f"  --reuse so known articles aren't refetched, run the job\n"
+                f"  less often, or ask whoever runs the site to raise the\n"
+                f"  limit for this job. Retry-After header was: {retry_after!r}")
+
+        if r.status_code in (401, 403, 406, 503):
+            raise Blocked(
+                f"HTTP {r.status_code} from {url}\n"
+                f"  The site refused this client rather than failing.\n"
+                f"  User-Agent sent: {HEADERS['User-Agent'][:70]}\n"
+                f"  First 200 chars: {r.text[:200]!r}\n"
+                f"  403/406 means the client's identity was rejected; 503 is\n"
+                f"  usually a challenge page.")
+
+        r.raise_for_status()
+        return r.text
+
+
 # ---------------------------------------------------------------- scraping
-
-class Blocked(RuntimeError):
-    """The site refused this client outright, rather than erroring."""
-
-
-def _get(url, timeout=25):
-    import requests
-    r = requests.get(url, headers=HEADERS, timeout=timeout)
-    if r.status_code in (401, 403, 406, 429, 503):
-        raise Blocked(
-            f"HTTP {r.status_code} from {url}\n"
-            f"  The site refused this client rather than failing.\n"
-            f"  User-Agent sent: {HEADERS['User-Agent'][:70]}\n"
-            f"  First 200 chars of response: {r.text[:200]!r}\n"
-            f"  403/406 usually means the WAF rejected the client's identity;\n"
-            f"  429 means rate limiting; 503 often means a challenge page.\n"
-            f"  Try --user-agent, or move the job somewhere with a different\n"
-            f"  network path. See README caveat 2.")
-    r.raise_for_status()
-    return r.text
-
 
 def list_article_slugs(base=BASE, limit=25):
     """Homepage, in order, newest first. Dedupes but preserves order."""
     doc = _get(base + "/")
     slugs, seen = [], set()
     for m in re.finditer(r'href="(/articles/[A-Za-z0-9\-_]+)"', doc):
-        slug = m.group(1)
-        if slug not in seen:
-            seen.add(slug)
-            slugs.append(slug)
+        if m.group(1) not in seen:
+            seen.add(m.group(1))
+            slugs.append(m.group(1))
     return slugs[:limit]
 
 
 def parse_article(doc, path):
     """Extract one article's fields from its server-rendered HTML.
 
-    Structure as observed 2026-12-03:
-        <category>
+    Page structure as verified 2026-12-03:
+        <category>            e.g. "Market News", "Deep Dive"
         <h1>
-        <dek / standfirst>
+        <dek>                 duplicates the meta description
         <byline>·<Mon D, YYYY>·<N> min read
-        ... body ...
-    The byline is "Reuters" on wire items and "Market Munchies" (or a person's
-    name) on house items, which is the only reliable way to tell them apart.
+    The byline is "Reuters" on wire items and "Market Munchies" or a person's
+    name on house items - the only reliable way to tell them apart.
     """
     out = {"slug": path.rsplit("/", 1)[-1]}
     lines = page_text(doc)
@@ -154,7 +206,6 @@ def parse_article(doc, path):
     m = re.search(r"<h1[^>]*>(.*?)</h1>", doc, re.S | re.I)
     out["title"] = _strip_tags(m.group(1)) if m else ""
 
-    # Date + read time, then walk backwards for the byline.
     out["date"], out["minutes"], out["author"] = "", None, ""
     dm = DATE_RE.search(blob)
     if dm:
@@ -163,11 +214,9 @@ def parse_article(doc, path):
         before = blob[:dm.start()].rstrip().rstrip(MIDDOT).rstrip()
         if before:
             cand = before.splitlines()[-1].strip().rstrip(MIDDOT).strip()
-            # A byline is short; anything long is the dek bleeding in.
             if 0 < len(cand) <= 60:
                 out["author"] = cand
 
-    # Category sits on the line directly above the h1.
     out["category"] = ""
     if out["title"]:
         for i, l in enumerate(lines):
@@ -177,17 +226,10 @@ def parse_article(doc, path):
                     out["category"] = prev
                 break
 
-    # Featured image. Skip upscaling art that is natively smaller.
     im = IMG_RE.search(html.unescape(doc))
     out["image"] = im.group(1) if im else None
-    out["native_width"] = None
-    if out["image"]:
-        name = urllib.parse.unquote(urllib.parse.unquote(out["image"]))
-        sm = NATIVE_SIZE_RE.search(name)
-        if sm:
-            out["native_width"] = int(sm.group(1))
+    out["native_width"] = native_width_of(out["image"])
 
-    # Description: the dek (== meta description) beats a raw first paragraph.
     out["excerpt"] = meta_description(doc)
     if not out["excerpt"]:
         for p in re.findall(r"<p[^>]*>(.*?)</p>", doc, re.S | re.I):
@@ -198,21 +240,65 @@ def parse_article(doc, path):
     return out
 
 
-def scrape(base=BASE, limit=25):
-    articles = []
-    for path in list_article_slugs(base, limit):
+def load_existing(path, base=BASE):
+    """Map article URL -> fields captured on a previous run, so a refresh only
+    fetches genuinely NEW articles. This is the main defence against the
+    rate limit: steady state is one homepage hit plus the new pieces."""
+    import feedparser
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = feedparser.parse(f.read())
+    except OSError:
+        return {}
+    known = {}
+    for e in d.entries:
+        enc = (e.get("enclosures") or [{}])[0].get("href", "")
+        m = re.search(r"[?&]url=([^&]+)", enc)
+        img = m.group(1) if m else None
         try:
-            articles.append(parse_article(_get(base + path), path))
-        except Exception as e:  # one bad article must not kill the run
+            dt = parsedate_to_datetime(e.published)
+        except Exception:
+            continue
+        known[e.link] = {
+            "slug": e.link.rsplit("/", 1)[-1],
+            "title": e.get("title", ""),
+            "author": e.get("author", ""),
+            "category": (e.get("tags") or [{}])[0].get("term", ""),
+            "excerpt": e.get("description", ""),
+            "image": img,
+            "native_width": native_width_of(img),
+            "date": dt.strftime("%b %d, %Y"),
+            "pubdate_iso": e.published,
+        }
+    return known
+
+
+def scrape(base=BASE, limit=25, existing=None):
+    existing = existing or {}
+    articles, reused = [], 0
+    for path in list_article_slugs(base, limit):
+        url = base + path
+        if url in existing:
+            articles.append(existing[url])
+            reused += 1
+            continue
+        try:
+            articles.append(parse_article(_get(url), path))
+        except Blocked:
+            raise
+        except Exception as e:
             print(f"  ! skipped {path}: {e}", file=sys.stderr)
+    if existing:
+        print(f"  reused {reused} known articles, fetched {len(articles) - reused}",
+              file=sys.stderr)
     return articles
 
 
 def image_bytes(url):
-    """HEAD the image for enclosure/@length. 0 if unknown (widely tolerated)."""
     try:
-        import requests
-        r = requests.head(url, headers=HEADERS, timeout=15, allow_redirects=True)
+        s = _session()
+        _polite_wait()
+        r = s.head(url, timeout=15, allow_redirects=True)
         return int(r.headers.get("content-length", 0))
     except Exception:
         return 0
@@ -238,19 +324,29 @@ def pubdate_for(date_str, index_within_date):
 
 def build_feed(articles, feed_url, image_width=1200, base=BASE, head_images=False,
                feed_title="Market Munchies",
-               feed_description="Markets, business and insider-trading coverage "
+               feed_description="Markets, business and finance coverage "
                                 "from Market Munchies."):
     now = datetime.now(TZ)
 
-    per_date_seen = {}
-    items = []
+    per_date_seen, used, items = {}, set(), []
     for art in articles:
         if not art.get("date") or not art.get("title"):
             continue
-        n = per_date_seen.get(art["date"], 0)
-        per_date_seen[art["date"]] = n + 1
         art = dict(art)
-        art["_pubdate"] = pubdate_for(art["date"], n)
+        if art.get("pubdate_iso"):
+            # Reused item: keep its original timestamp so subscribers don't see
+            # the same article resurface with a new date.
+            try:
+                art["_pubdate"] = parsedate_to_datetime(art["pubdate_iso"])
+            except Exception:
+                art["_pubdate"] = pubdate_for(art["date"], 0)
+        else:
+            n = per_date_seen.get(art["date"], 0)
+            per_date_seen[art["date"]] = n + 1
+            art["_pubdate"] = pubdate_for(art["date"], n)
+        while art["_pubdate"] in used:          # never collide
+            art["_pubdate"] -= timedelta(minutes=1)
+        used.add(art["_pubdate"])
         items.append(art)
 
     items.sort(key=lambda a: a["_pubdate"], reverse=True)
@@ -313,8 +409,7 @@ def build_feed(articles, feed_url, image_width=1200, base=BASE, head_images=Fals
 # ---------------------------------------------------------------- audit
 
 def audit(articles):
-    """Print what the scraper actually found, so a first run diagnoses the site
-    instead of silently emitting a broken feed."""
+    from collections import Counter
     print(f"\n{len(articles)} articles\n")
     hdr = f"{'byline':<20} {'category':<18} {'date':<14} {'img':<4} {'desc':<5} slug"
     print(hdr)
@@ -324,38 +419,36 @@ def audit(articles):
               f"{(a.get('category') or '-'):<18} "
               f"{(a.get('date') or '-'):<14} "
               f"{('yes' if a.get('image') else 'NO'):<4} "
-              f"{(str(len(a.get('excerpt') or '')) ):<5} "
+              f"{str(len(a.get('excerpt') or '')):<5} "
               f"{a.get('slug')}")
-    from collections import Counter
     print("\nbylines:   ", dict(Counter(a.get("author") or "-" for a in articles)))
     print("categories:", dict(Counter(a.get("category") or "-" for a in articles)))
-    missing = [a["slug"] for a in articles if not a.get("image")]
-    if missing:
-        print(f"\nWARNING {len(missing)} articles with no image:")
-        for s in missing:
-            print("  ", s)
-    nodate = [a["slug"] for a in articles if not a.get("date")]
-    if nodate:
-        print(f"\nWARNING {len(nodate)} articles with no date (dropped from feed):")
-        for s in nodate:
-            print("  ", s)
+    for label, bad in (("no image", [a["slug"] for a in articles if not a.get("image")]),
+                       ("no date", [a["slug"] for a in articles if not a.get("date")])):
+        if bad:
+            print(f"\nWARNING {len(bad)} articles with {label}:")
+            for s in bad:
+                print("  ", s)
 
 
 # ---------------------------------------------------------------- cli
 
 def main():
+    global DELAY
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="rss.xml")
     ap.add_argument("--from-seed", dest="seed")
-    ap.add_argument("--audit", action="store_true",
-                    help="print what was scraped and exit; writes no feed")
-    ap.add_argument("--limit", type=int, default=25)
+    ap.add_argument("--dump-json", help="save the scrape for reuse by later builds")
+    ap.add_argument("--reuse", help="existing feed XML; its articles are not refetched")
+    ap.add_argument("--audit", action="store_true")
+    ap.add_argument("--limit", type=int, default=15)
+    ap.add_argument("--delay", type=float, default=DELAY,
+                    help="seconds between requests (default 2.0)")
     ap.add_argument("--image-width", type=int, default=1200)
     ap.add_argument("--base", default=BASE)
     ap.add_argument("--feed-url", default=(
         "https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-rss.xml"))
-    ap.add_argument("--head-images", action="store_true",
-                    help="HEAD each image to fill enclosure/@length (slower)")
+    ap.add_argument("--head-images", action="store_true")
     ap.add_argument("--include-categories")
     ap.add_argument("--exclude-categories")
     ap.add_argument("--include-authors")
@@ -363,13 +456,13 @@ def main():
                     help='e.g. "Reuters" to drop licensed wire items')
     ap.add_argument("--feed-title", default="Market Munchies")
     ap.add_argument("--feed-description",
-                    default="Markets, business and insider-trading coverage "
+                    default="Markets, business and finance coverage "
                             "from Market Munchies.")
-    ap.add_argument("--min-items", type=int, default=1,
-                    help="fail if fewer than this many items survive filtering")
-    ap.add_argument("--user-agent", help="override the User-Agent header")
+    ap.add_argument("--min-items", type=int, default=1)
+    ap.add_argument("--user-agent")
     args = ap.parse_args()
 
+    DELAY = args.delay
     if args.user_agent:
         HEADERS["User-Agent"] = args.user_agent
 
@@ -378,8 +471,12 @@ def main():
             articles = json.load(f)["articles"]
         print(f"seed: {len(articles)} articles", file=sys.stderr)
     else:
+        existing = load_existing(args.reuse, args.base) if args.reuse else {}
+        if existing:
+            print(f"reuse: {len(existing)} articles already known",
+                  file=sys.stderr)
         try:
-            articles = scrape(args.base, args.limit)
+            articles = scrape(args.base, args.limit, existing)
         except Blocked as e:
             sys.exit(f"\nBLOCKED BY THE SITE\n{e}\n")
         except Exception as e:
@@ -387,8 +484,12 @@ def main():
         print(f"scraped: {len(articles)} articles", file=sys.stderr)
         if not articles:
             sys.exit("ERROR reached the site but found no articles - the "
-                     "homepage markup for /articles/ links has probably "
-                     "changed. Run with --audit against a saved page.")
+                     "homepage markup for /articles/ links has probably changed.")
+
+    if args.dump_json:
+        with open(args.dump_json, "w", encoding="utf-8") as f:
+            json.dump({"articles": articles}, f, indent=1)
+        print(f"wrote {args.dump_json}", file=sys.stderr)
 
     if args.audit:
         audit(articles)
@@ -404,10 +505,9 @@ def main():
         if not arg:
             continue
         wanted = {norm(c) for c in arg.split(",")}
-        articles = [a for a in articles
-                    if (norm(a.get(field)) in wanted) == keep]
-        print(f"  {'include' if keep else 'exclude'} {field} -> "
-              f"{len(articles)}", file=sys.stderr)
+        articles = [a for a in articles if (norm(a.get(field)) in wanted) == keep]
+        print(f"  {'include' if keep else 'exclude'} {field} -> {len(articles)}",
+              file=sys.stderr)
 
     articles = articles[:args.limit]
 
