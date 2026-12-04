@@ -112,6 +112,124 @@ def native_width_of(encoded_path):
     return int(sm.group(1)) if sm else None
 
 
+def parse_when(s):
+    """Accept either RFC-822 (from a previous feed) or ISO-8601 (from the CMS)."""
+    if not s:
+        return None
+    try:
+        return parsedate_to_datetime(s)
+    except Exception:
+        pass
+    try:
+        return datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except Exception:
+        return None
+
+
+# ------------------------------------------------------- CMS API (preferred)
+# The public site sits behind a CDN that refuses datacenter traffic outright.
+# The Payload CMS behind it serves the same articles as structured JSON, with
+# real timestamps, real bylines and real image sizes - so none of the HTML
+# parsing, date reconstruction or image-size guessing below is needed when
+# this path is available.
+
+CMS = "https://media-platform-cms.vercel.app"
+TENANT = "Market Munchies"
+
+
+def pick_image(fi, cms, target=1200):
+    """Choose the smallest rendition at least `target` wide, else the largest
+    available. Payload exposes thumbnail/card/feature alongside the original."""
+    if not isinstance(fi, dict):
+        return None
+    cands = []
+    for name, v in (fi.get("sizes") or {}).items():
+        if isinstance(v, dict) and v.get("url"):
+            cands.append({"url": v["url"], "width": v.get("width") or 0,
+                          "mime": v.get("mimeType") or fi.get("mimeType")})
+    if fi.get("url"):
+        cands.append({"url": fi["url"], "width": fi.get("width") or 0,
+                      "mime": fi.get("mimeType")})
+    if not cands:
+        return None
+    big = [c for c in cands if c["width"] >= target]
+    best = min(big, key=lambda c: c["width"]) if big else max(
+        cands, key=lambda c: c["width"])
+    u = best["url"]
+    if u.startswith("//"):
+        u = "https:" + u
+    elif u.startswith("/"):
+        u = cms.rstrip("/") + u
+    return {"url": u, "width": best["width"],
+            "mime": best.get("mime") or "image/jpeg"}
+
+
+def article_from_doc(d, cms=CMS, tenant=TENANT, image_width=1200):
+    """Map one Payload doc to the dict shape the rest of this file uses.
+    Returns None for anything that shouldn't be syndicated."""
+    if not isinstance(d, dict):
+        return None
+    if tenant and (d.get("tenant") or {}).get("name") != tenant:
+        return None
+    if d.get("_status") not in (None, "published"):
+        return None
+    if d.get("visibility") not in (None, "public"):
+        return None
+
+    title, slug, pub = d.get("title"), d.get("slug"), d.get("publishedAt")
+    if not (title and slug and pub):
+        return None
+    dt = parse_when(pub)
+    if not dt:
+        return None
+
+    img = pick_image(d.get("featuredImage"), cms, image_width)
+    return {
+        "slug": slug,
+        "title": title,
+        "author": ((d.get("author") or {}).get("name") or "").strip(),
+        "category": ((d.get("category") or {}).get("name") or "").strip(),
+        "excerpt": (d.get("excerpt")
+                    or (d.get("seo") or {}).get("description") or "").strip(),
+        "minutes": d.get("readTime"),
+        "image": None,
+        "native_width": None,
+        "image_abs": img["url"] if img else None,
+        "image_mime": img["mime"] if img else None,
+        "date": dt.astimezone(TZ).strftime("%b %d, %Y"),
+        "pubdate_iso": pub,
+    }
+
+
+def fetch_from_api(cms=CMS, tenant=TENANT, limit=15, max_pages=5,
+                   page_size=50, image_width=1200):
+    """Pull the newest articles straight from the CMS REST API."""
+    out, page = [], 1
+    while len(out) < limit and page <= max_pages:
+        url = (f"{cms}/api/articles?limit={page_size}&page={page}"
+               f"&sort=-publishedAt&depth=1")
+        try:
+            data = json.loads(_get(url))
+        except json.JSONDecodeError as e:
+            raise RuntimeError(
+                f"CMS returned non-JSON from {url}: {e}. The API may have been "
+                f"locked down - see README on the API's public status.")
+        docs = data.get("docs") or []
+        if not docs:
+            break
+        for d in docs:
+            art = article_from_doc(d, cms, tenant, image_width)
+            if art:
+                out.append(art)
+            if len(out) >= limit:
+                break
+        if not data.get("hasNextPage"):
+            break
+        page += 1
+    return out[:limit]
+
+
+
 # ---------------------------------------------------------------- fetching
 
 _SESSION = None
@@ -252,12 +370,13 @@ def load_existing(path, base=BASE):
         return {}
     known = {}
     for e in d.entries:
-        enc = (e.get("enclosures") or [{}])[0].get("href", "")
-        m = re.search(r"[?&]url=([^&]+)", enc)
+        enc0 = (e.get("enclosures") or [{}])[0]
+        enc = enc0.get("href", "")
+        # Optimizer URLs carry the real path in ?url=; CMS URLs are absolute.
+        m = re.search(r"[?&]url=(%2Fapi%2Fmedia%2Ffile%2F[^&]+)", enc)
         img = m.group(1) if m else None
-        try:
-            dt = parsedate_to_datetime(e.published)
-        except Exception:
+        dt = parse_when(e.get("published"))
+        if not dt:
             continue
         known[e.link] = {
             "slug": e.link.rsplit("/", 1)[-1],
@@ -267,6 +386,8 @@ def load_existing(path, base=BASE):
             "excerpt": e.get("description", ""),
             "image": img,
             "native_width": native_width_of(img),
+            "image_abs": None if (m or not enc) else enc,
+            "image_mime": enc0.get("type") or None,
             "date": dt.strftime("%b %d, %Y"),
             "pubdate_iso": e.published,
         }
@@ -334,12 +455,10 @@ def build_feed(articles, feed_url, image_width=1200, base=BASE, head_images=Fals
             continue
         art = dict(art)
         if art.get("pubdate_iso"):
-            # Reused item: keep its original timestamp so subscribers don't see
-            # the same article resurface with a new date.
-            try:
-                art["_pubdate"] = parsedate_to_datetime(art["pubdate_iso"])
-            except Exception:
-                art["_pubdate"] = pubdate_for(art["date"], 0)
+            # From the CMS, or reused from a previous feed: keep the real
+            # timestamp so subscribers never see an article resurface as new.
+            art["_pubdate"] = parse_when(art["pubdate_iso"]) or pubdate_for(
+                art["date"], 0)
         else:
             n = per_date_seen.get(art["date"], 0)
             per_date_seen[art["date"]] = n + 1
@@ -370,8 +489,12 @@ def build_feed(articles, feed_url, image_width=1200, base=BASE, head_images=Fals
 
     for art in items:
         link = f"{base}/articles/{art['slug']}"
-        img = image_url(art.get("image"), image_width, base=base,
-                        native_width=art.get("native_width"))
+        # CMS images are already absolute and correctly sized; scraped ones
+        # go through the site's own optimizer.
+        img = art.get("image_abs") or image_url(
+            art.get("image"), image_width, base=base,
+            native_width=art.get("native_width"))
+        mime = art.get("image_mime") or "image/png"
 
         parts.append("<item>")
         parts.append(f"<title>{escape(art['title'])}</title>")
@@ -388,9 +511,9 @@ def build_feed(articles, feed_url, image_width=1200, base=BASE, head_images=Fals
         if img:
             length = image_bytes(img) if head_images else 0
             parts.append(f'<enclosure url={quoteattr(img)} '
-                         f'length="{length}" type="image/png"/>')
+                         f'length="{length}" type={quoteattr(mime)}/>')
             parts.append(f'<media:content url={quoteattr(img)} '
-                         'medium="image" type="image/png"/>')
+                         f'medium="image" type={quoteattr(mime)}/>')
             body = (f'<img src="{escape(img)}" alt="{escape(art["title"])}" '
                     'width="600" style="max-width:100%;height:auto;"/>'
                     f"<p>{escape(art.get('excerpt', ''))}</p>"
@@ -460,6 +583,12 @@ def main():
                             "from Market Munchies.")
     ap.add_argument("--min-items", type=int, default=1)
     ap.add_argument("--user-agent")
+    ap.add_argument("--source", choices=["api", "scrape"], default="api",
+                    help="api = Payload CMS JSON (preferred); scrape = HTML "
+                         "fallback, blocked by the site's CDN from datacenters")
+    ap.add_argument("--cms", default=CMS)
+    ap.add_argument("--tenant", default=TENANT,
+                    help="CMS is multi-tenant; keep only this brand's articles")
     args = ap.parse_args()
 
     DELAY = args.delay
@@ -470,6 +599,20 @@ def main():
         with open(args.seed) as f:
             articles = json.load(f)["articles"]
         print(f"seed: {len(articles)} articles", file=sys.stderr)
+    elif args.source == "api":
+        try:
+            articles = fetch_from_api(args.cms, args.tenant, args.limit,
+                                      image_width=args.image_width)
+        except Blocked as e:
+            sys.exit(f"\nCMS REFUSED THIS CLIENT\n{e}\n")
+        except Exception as e:
+            sys.exit(f"\nCMS FETCH FAILED: {type(e).__name__}: {e}\n")
+        print(f"api: {len(articles)} articles for tenant {args.tenant!r}",
+              file=sys.stderr)
+        if not articles:
+            sys.exit(f"ERROR the CMS responded but no published articles "
+                     f"matched tenant {args.tenant!r}. Check the tenant name "
+                     f"against what /api/articles returns.")
     else:
         existing = load_existing(args.reuse, args.base) if args.reuse else {}
         if existing:
