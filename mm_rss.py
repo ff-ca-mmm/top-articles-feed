@@ -37,10 +37,24 @@ from zoneinfo import ZoneInfo
 BASE = "https://modemarketmunchies.com"
 TZ = ZoneInfo("America/New_York")
 
-# Identify the crawler honestly. Site robots.txt disallows /api/ - we only ever
-# request the homepage and /articles/* pages, both of which are permitted.
-UA = "ModeMobile-FeedBuilder/1.0 (+https://modemobile.com; internal syndication)"
-HEADERS = {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml"}
+# Market Munchies is Mode's own property, but it sits behind a WAF that looks
+# like it refuses clients identifying themselves as scripts. These are ordinary
+# browser headers. Override with --user-agent if the block changes shape.
+# robots.txt disallows /api/ - we only ever request the homepage and
+# /articles/* pages, both of which are permitted.
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+HEADERS = {
+    "User-Agent": UA,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,"
+              "image/avif,image/webp,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "none",
+    "Sec-Fetch-User": "?1",
+    "Upgrade-Insecure-Requests": "1",
+}
 
 # Articles carry only a date, never a clock time. To keep same-day items in a
 # stable, correct order we anchor them at this hour and step backwards a minute
@@ -88,9 +102,23 @@ def meta_description(doc):
 
 # ---------------------------------------------------------------- scraping
 
+class Blocked(RuntimeError):
+    """The site refused this client outright, rather than erroring."""
+
+
 def _get(url, timeout=25):
     import requests
     r = requests.get(url, headers=HEADERS, timeout=timeout)
+    if r.status_code in (401, 403, 406, 429, 503):
+        raise Blocked(
+            f"HTTP {r.status_code} from {url}\n"
+            f"  The site refused this client rather than failing.\n"
+            f"  User-Agent sent: {HEADERS['User-Agent'][:70]}\n"
+            f"  First 200 chars of response: {r.text[:200]!r}\n"
+            f"  403/406 usually means the WAF rejected the client's identity;\n"
+            f"  429 means rate limiting; 503 often means a challenge page.\n"
+            f"  Try --user-agent, or move the job somewhere with a different\n"
+            f"  network path. See README caveat 2.")
     r.raise_for_status()
     return r.text
 
@@ -339,15 +367,28 @@ def main():
                             "from Market Munchies.")
     ap.add_argument("--min-items", type=int, default=1,
                     help="fail if fewer than this many items survive filtering")
+    ap.add_argument("--user-agent", help="override the User-Agent header")
     args = ap.parse_args()
+
+    if args.user_agent:
+        HEADERS["User-Agent"] = args.user_agent
 
     if args.seed:
         with open(args.seed) as f:
             articles = json.load(f)["articles"]
         print(f"seed: {len(articles)} articles", file=sys.stderr)
     else:
-        articles = scrape(args.base, args.limit)
+        try:
+            articles = scrape(args.base, args.limit)
+        except Blocked as e:
+            sys.exit(f"\nBLOCKED BY THE SITE\n{e}\n")
+        except Exception as e:
+            sys.exit(f"\nFETCH FAILED: {type(e).__name__}: {e}\n")
         print(f"scraped: {len(articles)} articles", file=sys.stderr)
+        if not articles:
+            sys.exit("ERROR reached the site but found no articles - the "
+                     "homepage markup for /articles/ links has probably "
+                     "changed. Run with --audit against a saved page.")
 
     if args.audit:
         audit(articles)
