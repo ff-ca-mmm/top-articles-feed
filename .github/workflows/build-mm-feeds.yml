@@ -8,13 +8,14 @@
 # request, no Retry-After). The CMS serves the same articles as structured
 # JSON, in one request, with real timestamps and real image sizes.
 #
-# The schedule below is commented out until a manual run goes green. Uncomment
-# it then - one API call every two hours is nothing.
+# Verified working 2026-12-04: feeds build from the CMS API and render
+# correctly in Gmail, Yahoo and Outlook.
 name: Build Market Munchies feeds
 
 on:
-  # schedule:
-  #   - cron: "0 */2 * * *"
+  schedule:
+    # Every 2 hours. One JSON request per run.
+    - cron: "0 */2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -61,35 +62,40 @@ jobs:
             --feed-title "Market Munchies" \
             --feed-description "Markets, business and finance coverage from Market Munchies."
 
-      # House-written only. The licensing-safe feed: drops the Reuters wire
-      # items, which carry a Thomson Reuters copyright line.
-      - name: Build house-only feed
+      # Everything EXCEPT the Market Insiders section. Rendered WITH images.
+      - name: Build main feed (no insiders)
         run: |
           python3 mm_rss.py --from-seed articles.json \
-            --exclude-authors "Reuters" \
+            --exclude-categories "Market Insiders" \
             --min-items 1 \
-            --out market-munchies-house-rss.xml \
-            --feed-url https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-house-rss.xml \
-            --feed-title "Market Munchies - Original Reporting" \
-            --feed-description "Analysis and original reporting from the Market Munchies newsroom."
+            --out market-munchies-main-rss.xml \
+            --feed-url https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-main-rss.xml \
+            --feed-title "Market Munchies - Main" \
+            --feed-description "Markets, business and finance coverage from Market Munchies."
 
-      - name: Build Reuters-only feed
+      # The Market Insiders section only. Rendered WITHOUT images, because
+      # these Form 4 pieces nearly all share one generic stock image.
+      - name: Build insiders feed
         run: |
           python3 mm_rss.py --from-seed articles.json \
-            --include-authors "Reuters" \
+            --include-categories "Market Insiders" \
             --min-items 1 \
-            --out market-munchies-reuters-rss.xml \
-            --feed-url https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-reuters-rss.xml \
-            --feed-title "Market Munchies - Market News" \
-            --feed-description "Wire market news carried on Market Munchies."
+            --out market-munchies-insiders-rss.xml \
+            --feed-url https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-insiders-rss.xml \
+            --feed-title "Market Munchies - Insider Moves" \
+            --feed-description "Form 4 filings and insider buying and selling, from Market Munchies."
+
+      # The old Reuters/house split is superseded by the insiders split above.
+      - name: Drop superseded feeds
+        run: rm -f market-munchies-house-rss.xml market-munchies-reuters-rss.xml
 
       - name: Validate before committing
         run: |
           python3 - <<'EOF'
           import feedparser, sys
           for f in ["market-munchies-rss.xml",
-                    "market-munchies-house-rss.xml",
-                    "market-munchies-reuters-rss.xml"]:
+                    "market-munchies-main-rss.xml",
+                    "market-munchies-insiders-rss.xml"]:
               d = feedparser.parse(open(f, encoding="utf-8").read())
               if d.bozo:
                   sys.exit(f"{f}: malformed - {d.bozo_exception}")
@@ -106,7 +112,7 @@ jobs:
         run: |
           git config user.name  "mm-feed-bot"
           git config user.email "actions@github.com"
-          git add -- market-munchies-*.xml
+          git add -A -- market-munchies-*.xml
           if git diff --staged --quiet; then
             echo "No feed changes."
           else
