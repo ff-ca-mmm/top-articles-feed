@@ -2,14 +2,18 @@
 # Rebuilds the Market Munchies RSS feeds and commits them only when something
 # actually changed. Free: public repos are excluded from the 2026 GitHub
 # Actions pricing changes.
+#
+# The site rate-limits (HTTP 429), so this scrapes ONCE per run and builds all
+# three feeds from that single pass, and reuses articles already in the
+# published feed rather than refetching them.
 name: Build Market Munchies feeds
 
 on:
   schedule:
-    # Every 2 hours. Cron here is UTC and does NOT follow US daylight saving,
-    # but at this frequency the drift doesn't matter.
-    - cron: "0 */2 * * *"
-  workflow_dispatch:        # lets you run it by hand from the Actions tab
+    # Every 6 hours. Deliberately infrequent - we are working against a rate
+    # limit. Tighten once a few runs have gone green.
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -31,33 +35,39 @@ jobs:
       - name: Install dependencies
         run: pip install --quiet requests feedparser
 
-      # Proves the extraction logic still matches the live markup before any
-      # feed is written. Fixtures only - no network.
+      # Fixtures only, no network. Proves the extraction logic still matches
+      # the live markup before anything is written.
       - name: Parser self-test
         run: python3 test_parse.py
 
-      # Prints the real bylines, categories and any missing images into the
-      # Actions log. Read this on the first run - it tells you what the site's
-      # taxonomy actually is right now.
-      - name: Audit what the scraper sees
-        run: python3 mm_rss.py --audit --limit 25
+      # The ONLY step that touches the site. Reuses what's already published,
+      # so steady state is one homepage request plus any genuinely new
+      # articles. The audit output prints the real bylines and categories.
+      - name: Scrape once and audit
+        run: |
+          python3 mm_rss.py \
+            --audit \
+            --dump-json articles.json \
+            --reuse market-munchies-rss.xml \
+            --limit 15 \
+            --delay 2.5
 
       - name: Build all-articles feed
         run: |
-          python3 mm_rss.py \
+          python3 mm_rss.py --from-seed articles.json \
             --min-items 5 \
             --out market-munchies-rss.xml \
             --feed-url https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-rss.xml \
             --feed-title "Market Munchies" \
             --feed-description "Markets, business and finance coverage from Market Munchies."
 
-      # House-written only. This is the licensing-safe feed: it drops the
-      # Reuters wire items, which carry a Thomson Reuters copyright line.
+      # House-written only. The licensing-safe feed: drops the Reuters wire
+      # items, which carry a Thomson Reuters copyright line.
       - name: Build house-only feed
         run: |
-          python3 mm_rss.py \
+          python3 mm_rss.py --from-seed articles.json \
             --exclude-authors "Reuters" \
-            --min-items 2 \
+            --min-items 1 \
             --out market-munchies-house-rss.xml \
             --feed-url https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-house-rss.xml \
             --feed-title "Market Munchies - Original Reporting" \
@@ -65,7 +75,7 @@ jobs:
 
       - name: Build Reuters-only feed
         run: |
-          python3 mm_rss.py \
+          python3 mm_rss.py --from-seed articles.json \
             --include-authors "Reuters" \
             --min-items 1 \
             --out market-munchies-reuters-rss.xml \
@@ -91,6 +101,7 @@ jobs:
               print(f"ok {f}: {len(d.entries)} items")
           EOF
 
+      # articles.json is a build artifact, deliberately not committed.
       - name: Commit if changed
         run: |
           git config user.name  "mm-feed-bot"
