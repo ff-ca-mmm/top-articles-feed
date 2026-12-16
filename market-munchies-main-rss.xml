@@ -5,7 +5,7 @@
 <link>https://modemarketmunchies.com/</link>
 <description>Markets, business and finance coverage from Market Munchies.</description>
 <language>en-us</language>
-<lastBuildDate>Wed, 16 Dec 2026 10:02:24 -0500</lastBuildDate>
+<lastBuildDate>Wed, 16 Dec 2026 17:53:09 -0500</lastBuildDate>
 <generator>mm_rss.py (stopgap)</generator>
 <ttl>60</ttl>
 <atom:link href="https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-main-rss.xml" rel="self" type="application/rss+xml"/>
@@ -20,6 +20,18 @@
 <enclosure url="https://media-platform-cms.vercel.app/api/media/file/Dec%2016%20hero-1600x900.png" length="0" type="image/png"/>
 <media:content url="https://media-platform-cms.vercel.app/api/media/file/Dec%2016%20hero-1600x900.png" medium="image" type="image/png"/>
 <content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/Dec%2016%20hero-1600x900.png" alt="The Little-Known AI Giant That Just Raised Its Forecast by $6 Billion" width="600" style="max-width:100%;height:auto;"/><p>Jabil's AI business is nearly doubling. But delivering the profits it now promises will require an even stronger second half.</p><p><a href="https://modemarketmunchies.com/articles/the-little-known-ai-giant-that-just-raised-its-forecast-by-6-billion">Read now</a></p>]]></content:encoded>
+</item>
+<item>
+<title>US business activity slows sharply as factory output contracts, survey shows</title>
+<link>https://modemarketmunchies.com/articles/us-business-activity-slows-sharply-as-factory-output-contracts-survey-shows</link>
+<guid isPermaLink="true">https://modemarketmunchies.com/articles/us-business-activity-slows-sharply-as-factory-output-contracts-survey-shows</guid>
+<pubDate>Wed, 16 Dec 2026 14:55:00 +0000</pubDate>
+<dc:creator>Reuters</dc:creator>
+<category>Market News</category>
+<description>America's economic engine is losing steam. Factory output just shrank for the first time in more than a year and a half while business costs kept climbing. Here's why that mix could follow the economy into the new year.</description>
+<enclosure url="https://media-platform-cms.vercel.app/api/media/file/usb.webp" length="0" type="image/webp"/>
+<media:content url="https://media-platform-cms.vercel.app/api/media/file/usb.webp" medium="image" type="image/webp"/>
+<content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/usb.webp" alt="US business activity slows sharply as factory output contracts, survey shows" width="600" style="max-width:100%;height:auto;"/><p>America's economic engine is losing steam. Factory output just shrank for the first time in more than a year and a half while business costs kept climbing. Here's why that mix could follow the economy into the new year.</p><p><a href="https://modemarketmunchies.com/articles/us-business-activity-slows-sharply-as-factory-output-contracts-survey-shows">Read now</a></p>]]></content:encoded>
 </item>
 <item>
 <title>European luxury stocks hit four-year lows as 2027 recovery hopes fade</title>
@@ -128,18 +140,6 @@
 <enclosure url="https://media-platform-cms.vercel.app/api/media/file/az.avif" length="0" type="image/avif"/>
 <media:content url="https://media-platform-cms.vercel.app/api/media/file/az.avif" medium="image" type="image/avif"/>
 <content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/az.avif" alt="AstraZeneca agrees to acquire obesity drugmaker Rhythm for $11.2 billion" width="600" style="max-width:100%;height:auto;"/><p>AstraZeneca is spending up to $11.2 billion on obesity drugmaker Rhythm, its biggest deal since the $39 billion Alexion buy in 2021. The offer is $128 a share in cash plus up to $14 more in contingent rights, and the deal is expected to close in the first half of 2027.</p><p><a href="https://modemarketmunchies.com/articles/astrazeneca-agrees-to-acquire-obesity-drugmaker-rhythm-for-11-2-billion">Read now</a></p>]]></content:encoded>
-</item>
-<item>
-<title>Partners Group rejects short-seller report after share price slides</title>
-<link>https://modemarketmunchies.com/articles/partners-group-rejects-short-seller-report-after-share-price-slides</link>
-<guid isPermaLink="true">https://modemarketmunchies.com/articles/partners-group-rejects-short-seller-report-after-share-price-slides</guid>
-<pubDate>Tue, 15 Dec 2026 12:00:00 +0000</pubDate>
-<dc:creator>Reuters</dc:creator>
-<category>Market News</category>
-<description>Partners Group says a short seller's claim that it dumped a data center stake at a loss is wrong. It blames a State Street filing error and says the sale returned 2.5x. The report still knocked 5% off the share price.</description>
-<enclosure url="https://media-platform-cms.vercel.app/api/media/file/pg-1600x900.avif" length="0" type="image/avif"/>
-<media:content url="https://media-platform-cms.vercel.app/api/media/file/pg-1600x900.avif" medium="image" type="image/avif"/>
-<content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/pg-1600x900.avif" alt="Partners Group rejects short-seller report after share price slides" width="600" style="max-width:100%;height:auto;"/><p>Partners Group says a short seller's claim that it dumped a data center stake at a loss is wrong. It blames a State Street filing error and says the sale returned 2.5x. The report still knocked 5% off the share price.</p><p><a href="https://modemarketmunchies.com/articles/partners-group-rejects-short-seller-report-after-share-price-slides">Read now</a></p>]]></content:encoded>
 </item>
 </channel>
 </rss>
