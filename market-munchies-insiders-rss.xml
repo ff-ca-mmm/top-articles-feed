@@ -5,7 +5,7 @@
 <link>https://modemarketmunchies.com/</link>
 <description>Form 4 filings and insider buying and selling, from Market Munchies.</description>
 <language>en-us</language>
-<lastBuildDate>Thu, 17 Dec 2026 14:56:25 -0500</lastBuildDate>
+<lastBuildDate>Thu, 17 Dec 2026 18:20:17 -0500</lastBuildDate>
 <generator>mm_rss.py (stopgap)</generator>
 <ttl>60</ttl>
 <atom:link href="https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-insiders-rss.xml" rel="self" type="application/rss+xml"/>
@@ -44,18 +44,6 @@
 <enclosure url="https://media-platform-cms.vercel.app/api/media/file/Insidersale.png" length="0" type="image/png"/>
 <media:content url="https://media-platform-cms.vercel.app/api/media/file/Insidersale.png" medium="image" type="image/png"/>
 <content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/Insidersale.png" alt="IBEX Director and 10% Owner Resource Group International Sells $6.02M Across Three Open-Market Sessions" width="600" style="max-width:100%;height:auto;"/><p>Sylebra Capital sold 77,999 Impinj shares for about $14.97M across three sessions with no 10b5-1 plan flagged, trimming 11.37% of its reported position while its founder keeps a board seat.</p><p><a href="https://modemarketmunchies.com/articles/ibex-director-and-10-owner-resource-group-international-sells-602m-across-three-open-market-sessions">Read now</a></p>]]></content:encoded>
-</item>
-<item>
-<title>Gilead Sells $86.03M of Arcus Biosciences, Stake Falls to 17.73%</title>
-<link>https://modemarketmunchies.com/articles/gilead-sells-8603m-of-arcus-biosciences-stake-falls-to-1773</link>
-<guid isPermaLink="true">https://modemarketmunchies.com/articles/gilead-sells-8603m-of-arcus-biosciences-stake-falls-to-1773</guid>
-<pubDate>Wed, 16 Dec 2026 22:00:00 +0000</pubDate>
-<dc:creator>Market Insiders</dc:creator>
-<category>Market Insiders</category>
-<description>Gilead Sciences sold 5,896,226 Arcus Biosciences shares at $14.59 in a Dec 14 block, per Form 4, cutting its stake from 21.82% to 17.73%. Proceeds were about $14M below the Form 144 ceiling. No 10b5-1 plan was cited.</description>
-<enclosure url="https://media-platform-cms.vercel.app/api/media/file/Insidersale.png" length="0" type="image/png"/>
-<media:content url="https://media-platform-cms.vercel.app/api/media/file/Insidersale.png" medium="image" type="image/png"/>
-<content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/Insidersale.png" alt="Gilead Sells $86.03M of Arcus Biosciences, Stake Falls to 17.73%" width="600" style="max-width:100%;height:auto;"/><p>Gilead Sciences sold 5,896,226 Arcus Biosciences shares at $14.59 in a Dec 14 block, per Form 4, cutting its stake from 21.82% to 17.73%. Proceeds were about $14M below the Form 144 ceiling. No 10b5-1 plan was cited.</p><p><a href="https://modemarketmunchies.com/articles/gilead-sells-8603m-of-arcus-biosciences-stake-falls-to-1773">Read now</a></p>]]></content:encoded>
 </item>
 </channel>
 </rss>
