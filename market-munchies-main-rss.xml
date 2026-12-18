@@ -5,7 +5,7 @@
 <link>https://modemarketmunchies.com/</link>
 <description>Markets, business and finance coverage from Market Munchies.</description>
 <language>en-us</language>
-<lastBuildDate>Thu, 17 Dec 2026 22:50:49 -0500</lastBuildDate>
+<lastBuildDate>Fri, 18 Dec 2026 05:18:24 -0500</lastBuildDate>
 <generator>mm_rss.py (stopgap)</generator>
 <ttl>60</ttl>
 <atom:link href="https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-main-rss.xml" rel="self" type="application/rss+xml"/>
@@ -140,18 +140,6 @@
 <enclosure url="https://media-platform-cms.vercel.app/api/media/file/sustainable-1600x900.avif" length="0" type="image/avif"/>
 <media:content url="https://media-platform-cms.vercel.app/api/media/file/sustainable-1600x900.avif" medium="image" type="image/avif"/>
 <content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/sustainable-1600x900.avif" alt="Sustainable tech funding rebounds as investors make fewer, bigger bets" width="600" style="max-width:100%;height:auto;"/><p>Sustainable tech funding surged 68% in 2026, but don't mistake that for a broad comeback. One company, Waymo, drove over 80% of the increase, and deal count hit its lowest in at least five years.</p><p><a href="https://modemarketmunchies.com/articles/sustainable-tech-funding-rebounds-as-investors-make-fewer-bigger-bets">Read now</a></p>]]></content:encoded>
-</item>
-<item>
-<title>Bank of England wrong-foots investors by holding rates but could move in February</title>
-<link>https://modemarketmunchies.com/articles/bank-of-england-wrong-foots-investors-by-holding-rates-but-could-move-in-february</link>
-<guid isPermaLink="true">https://modemarketmunchies.com/articles/bank-of-england-wrong-foots-investors-by-holding-rates-but-could-move-in-february</guid>
-<pubDate>Thu, 17 Dec 2026 11:00:00 +0000</pubDate>
-<dc:creator>Reuters</dc:creator>
-<category>Market News</category>
-<description>Investors bet heavily on a rate hike, but the Bank of England had other plans, holding at 4% in a 5-4 split. The reprieve may be short-lived, though, with February now in play.</description>
-<enclosure url="https://media-platform-cms.vercel.app/api/media/file/BOE.jpeg" length="0" type="image/jpeg"/>
-<media:content url="https://media-platform-cms.vercel.app/api/media/file/BOE.jpeg" medium="image" type="image/jpeg"/>
-<content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/BOE.jpeg" alt="Bank of England wrong-foots investors by holding rates but could move in February" width="600" style="max-width:100%;height:auto;"/><p>Investors bet heavily on a rate hike, but the Bank of England had other plans, holding at 4% in a 5-4 split. The reprieve may be short-lived, though, with February now in play.</p><p><a href="https://modemarketmunchies.com/articles/bank-of-england-wrong-foots-investors-by-holding-rates-but-could-move-in-february">Read now</a></p>]]></content:encoded>
 </item>
 </channel>
 </rss>
