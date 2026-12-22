@@ -5,10 +5,22 @@
 <link>https://modemarketmunchies.com/</link>
 <description>Markets, business and finance coverage from Market Munchies.</description>
 <language>en-us</language>
-<lastBuildDate>Tue, 22 Dec 2026 05:58:31 -0500</lastBuildDate>
+<lastBuildDate>Tue, 22 Dec 2026 13:43:05 -0500</lastBuildDate>
 <generator>mm_rss.py (stopgap)</generator>
 <ttl>60</ttl>
 <atom:link href="https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-rss.xml" rel="self" type="application/rss+xml"/>
+<item>
+<title>Intel's $20 Billion China Headline Runs Into a Washington Wall</title>
+<link>https://modemarketmunchies.com/articles/intels-20-billion-china-headline-runs-into-a-washington-wall</link>
+<guid isPermaLink="true">https://modemarketmunchies.com/articles/intels-20-billion-china-headline-runs-into-a-washington-wall</guid>
+<pubDate>Tue, 22 Dec 2026 10:00:00 +0000</pubDate>
+<dc:creator>Market Munchies</dc:creator>
+<category>Deep Dive</category>
+<description>Chinese tech giants reportedly want over 2 million of Intel's Crescent Island AI chips. Between uncertain orders, multi-year delivery math, and a brand-new export bill, the market may be overreading the headline.</description>
+<enclosure url="https://media-platform-cms.vercel.app/api/media/file/image%201064%20(1).png" length="0" type="image/png"/>
+<media:content url="https://media-platform-cms.vercel.app/api/media/file/image%201064%20(1).png" medium="image" type="image/png"/>
+<content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/image%201064%20(1).png" alt="Intel's $20 Billion China Headline Runs Into a Washington Wall" width="600" style="max-width:100%;height:auto;"/><p>Chinese tech giants reportedly want over 2 million of Intel's Crescent Island AI chips. Between uncertain orders, multi-year delivery math, and a brand-new export bill, the market may be overreading the headline.</p><p><a href="https://modemarketmunchies.com/articles/intels-20-billion-china-headline-runs-into-a-washington-wall">Read now</a></p>]]></content:encoded>
+</item>
 <item>
 <title>Sony pulls bid for Japanese lens maker Tamron</title>
 <link>https://modemarketmunchies.com/articles/sony-pulls-bid-for-japanese-lens-maker-tamron</link>
@@ -176,18 +188,6 @@
 <enclosure url="https://media-platform-cms.vercel.app/api/media/file/stock_market.PNG" length="0" type="image/png"/>
 <media:content url="https://media-platform-cms.vercel.app/api/media/file/stock_market.PNG" medium="image" type="image/png"/>
 <content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/stock_market.PNG" alt="Wall St opens higher as megacaps boost year-end rally hopes" width="600" style="max-width:100%;height:auto;"/><p>Wall Street's three main indexes opened higher on Monday and were on track to extend their rally to a fourth session at the start of a holiday-shortened trading week, buoyed by gains in megacap…</p><p><a href="https://modemarketmunchies.com/articles/wall-st-opens-higher-as-megacaps-boost-year-end-rally-hopes">Read now</a></p>]]></content:encoded>
-</item>
-<item>
-<title>ChargePoint Just Turned EBITDA Positive. The Hard Part Starts Now.</title>
-<link>https://modemarketmunchies.com/articles/chargepoint-just-turned-ebitda-positive-the-hard-part-starts-now</link>
-<guid isPermaLink="true">https://modemarketmunchies.com/articles/chargepoint-just-turned-ebitda-positive-the-hard-part-starts-now</guid>
-<pubDate>Mon, 21 Dec 2026 11:00:00 +0000</pubDate>
-<dc:creator>Market Munchies</dc:creator>
-<category>Deep Dive</category>
-<description>A 43% two-day rally is pricing in an operational turnaround, even though the profit rests on steep cost cuts and slowing software growth.</description>
-<enclosure url="https://media-platform-cms.vercel.app/api/media/file/image%201065.png" length="0" type="image/png"/>
-<media:content url="https://media-platform-cms.vercel.app/api/media/file/image%201065.png" medium="image" type="image/png"/>
-<content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/image%201065.png" alt="ChargePoint Just Turned EBITDA Positive. The Hard Part Starts Now." width="600" style="max-width:100%;height:auto;"/><p>A 43% two-day rally is pricing in an operational turnaround, even though the profit rests on steep cost cuts and slowing software growth.</p><p><a href="https://modemarketmunchies.com/articles/chargepoint-just-turned-ebitda-positive-the-hard-part-starts-now">Read now</a></p>]]></content:encoded>
 </item>
 </channel>
 </rss>
