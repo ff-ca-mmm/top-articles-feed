@@ -5,7 +5,7 @@
 <link>https://modemarketmunchies.com/</link>
 <description>Markets, business and finance coverage from Market Munchies.</description>
 <language>en-us</language>
-<lastBuildDate>Tue, 22 Dec 2026 19:08:55 -0500</lastBuildDate>
+<lastBuildDate>Wed, 23 Dec 2026 03:17:12 -0500</lastBuildDate>
 <generator>mm_rss.py (stopgap)</generator>
 <ttl>60</ttl>
 <atom:link href="https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-main-rss.xml" rel="self" type="application/rss+xml"/>
@@ -128,18 +128,6 @@
 <enclosure url="https://media-platform-cms.vercel.app/api/media/file/300x300-885.300x300" length="0" type="image/jpeg"/>
 <media:content url="https://media-platform-cms.vercel.app/api/media/file/300x300-885.300x300" medium="image" type="image/jpeg"/>
 <content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/300x300-885.300x300" alt="Inflation, AI and debt will test central bankers' mettle in 2027" width="600" style="max-width:100%;height:auto;"/><p>The world's top central bankers face a year fraught with tricky issues to assess, from the lingering inflationary fallout of the Iran war to cracks in the artificial intelligence boom and politicians…</p><p><a href="https://modemarketmunchies.com/articles/inflation-ai-and-debt-will-test-central-bankers-mettle-in-2027">Read now</a></p>]]></content:encoded>
-</item>
-<item>
-<title>AI poses harder-to-predict risks for insurers in 2027</title>
-<link>https://modemarketmunchies.com/articles/ai-poses-harder-to-predict-risks-for-insurers-in-2027</link>
-<guid isPermaLink="true">https://modemarketmunchies.com/articles/ai-poses-harder-to-predict-risks-for-insurers-in-2027</guid>
-<pubDate>Mon, 21 Dec 2026 18:49:01 +0000</pubDate>
-<dc:creator>Reuters</dc:creator>
-<category>Market News</category>
-<description>Insurers have spent decades modeling the cost of disasters. But rapid advances in artificial intelligence are creating risks that are harder to assess, setting up a bigger test for the industry in…</description>
-<enclosure url="https://media-platform-cms.vercel.app/api/media/file/ai-hand.PNG" length="0" type="image/png"/>
-<media:content url="https://media-platform-cms.vercel.app/api/media/file/ai-hand.PNG" medium="image" type="image/png"/>
-<content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/ai-hand.PNG" alt="AI poses harder-to-predict risks for insurers in 2027" width="600" style="max-width:100%;height:auto;"/><p>Insurers have spent decades modeling the cost of disasters. But rapid advances in artificial intelligence are creating risks that are harder to assess, setting up a bigger test for the industry in…</p><p><a href="https://modemarketmunchies.com/articles/ai-poses-harder-to-predict-risks-for-insurers-in-2027">Read now</a></p>]]></content:encoded>
 </item>
 </channel>
 </rss>

@@ -5,10 +5,22 @@
 <link>https://modemarketmunchies.com/</link>
 <description>Markets, business and finance coverage from Market Munchies.</description>
 <language>en-us</language>
-<lastBuildDate>Tue, 22 Dec 2026 19:08:55 -0500</lastBuildDate>
+<lastBuildDate>Wed, 23 Dec 2026 03:17:12 -0500</lastBuildDate>
 <generator>mm_rss.py (stopgap)</generator>
 <ttl>60</ttl>
 <atom:link href="https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-rss.xml" rel="self" type="application/rss+xml"/>
+<item>
+<title>Fairmount Puts Another $10 Million Into Damora at the $30 Offering Price</title>
+<link>https://modemarketmunchies.com/articles/fairmount-puts-another-10-million-into-damora-at-the-30-offering-price</link>
+<guid isPermaLink="true">https://modemarketmunchies.com/articles/fairmount-puts-another-10-million-into-damora-at-the-30-offering-price</guid>
+<pubDate>Tue, 22 Dec 2026 22:00:00 +0000</pubDate>
+<dc:creator>Market Insiders</dc:creator>
+<category>Market Insiders</category>
+<description>Damora director and 10% owner Fairmount bought $10 million of stock in the $30 public offering, lifting Fund II to 6.14 million ordinary shares, with a far larger preferred position behind it.</description>
+<enclosure url="https://media-platform-cms.vercel.app/api/media/file/Insiderbuy.png" length="0" type="image/png"/>
+<media:content url="https://media-platform-cms.vercel.app/api/media/file/Insiderbuy.png" medium="image" type="image/png"/>
+<content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/Insiderbuy.png" alt="Fairmount Puts Another $10 Million Into Damora at the $30 Offering Price" width="600" style="max-width:100%;height:auto;"/><p>Damora director and 10% owner Fairmount bought $10 million of stock in the $30 public offering, lifting Fund II to 6.14 million ordinary shares, with a far larger preferred position behind it.</p><p><a href="https://modemarketmunchies.com/articles/fairmount-puts-another-10-million-into-damora-at-the-30-offering-price">Read now</a></p>]]></content:encoded>
+</item>
 <item>
 <title>Bombardier cuts 2026 jet delivery, revenue forecasts after labor disruptions</title>
 <link>https://modemarketmunchies.com/articles/bombardier-cuts-2026-jet-delivery-revenue-forecasts-after-labor-disruptions</link>
@@ -176,18 +188,6 @@
 <enclosure url="https://media-platform-cms.vercel.app/api/media/file/Insiderbuy.png" length="0" type="image/png"/>
 <media:content url="https://media-platform-cms.vercel.app/api/media/file/Insiderbuy.png" medium="image" type="image/png"/>
 <content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/Insiderbuy.png" alt="Microchip's CEO Adds $1.98 Million to a 9.5 Million Share Position" width="600" style="max-width:100%;height:auto;"/><p>Microchip CEO and Chair Steve Sanghi bought 31,000 MCHP shares on Dec. 18 at a $63.79 average, a $1.98M open-market purchase that lifts reported indirect holdings to 9,491,504 shares.</p><p><a href="https://modemarketmunchies.com/articles/microchips-ceo-adds-198-million-to-a-95-million-share-position">Read now</a></p>]]></content:encoded>
-</item>
-<item>
-<title>AI poses harder-to-predict risks for insurers in 2027</title>
-<link>https://modemarketmunchies.com/articles/ai-poses-harder-to-predict-risks-for-insurers-in-2027</link>
-<guid isPermaLink="true">https://modemarketmunchies.com/articles/ai-poses-harder-to-predict-risks-for-insurers-in-2027</guid>
-<pubDate>Mon, 21 Dec 2026 18:49:01 +0000</pubDate>
-<dc:creator>Reuters</dc:creator>
-<category>Market News</category>
-<description>Insurers have spent decades modeling the cost of disasters. But rapid advances in artificial intelligence are creating risks that are harder to assess, setting up a bigger test for the industry in…</description>
-<enclosure url="https://media-platform-cms.vercel.app/api/media/file/ai-hand.PNG" length="0" type="image/png"/>
-<media:content url="https://media-platform-cms.vercel.app/api/media/file/ai-hand.PNG" medium="image" type="image/png"/>
-<content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/ai-hand.PNG" alt="AI poses harder-to-predict risks for insurers in 2027" width="600" style="max-width:100%;height:auto;"/><p>Insurers have spent decades modeling the cost of disasters. But rapid advances in artificial intelligence are creating risks that are harder to assess, setting up a bigger test for the industry in…</p><p><a href="https://modemarketmunchies.com/articles/ai-poses-harder-to-predict-risks-for-insurers-in-2027">Read now</a></p>]]></content:encoded>
 </item>
 </channel>
 </rss>
