@@ -5,7 +5,7 @@
 <link>https://modemarketmunchies.com/</link>
 <description>Markets, business and finance coverage from Market Munchies.</description>
 <language>en-us</language>
-<lastBuildDate>Wed, 23 Dec 2026 23:47:21 -0500</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 08:12:07 -0500</lastBuildDate>
 <generator>mm_rss.py (stopgap)</generator>
 <ttl>60</ttl>
 <atom:link href="https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-main-rss.xml" rel="self" type="application/rss+xml"/>
@@ -128,18 +128,6 @@
 <enclosure url="https://media-platform-cms.vercel.app/api/media/file/300x300-906.300x300" length="0" type="image/jpeg"/>
 <media:content url="https://media-platform-cms.vercel.app/api/media/file/300x300-906.300x300" medium="image" type="image/jpeg"/>
 <content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/300x300-906.300x300" alt="Asia stocks edge higher as Trump casts doubts on sweeping chip curbs" width="600" style="max-width:100%;height:auto;"/><p>Asian stocks rose on Wednesday as US President Donald Trump's reluctance to back sweeping new restrictions on AI chip exports eased some market jitters, while the dollar's rally stalled ahead of the…</p><p><a href="https://modemarketmunchies.com/articles/asia-stocks-edge-higher-as-trump-casts-doubts-on-sweeping-chip-curbs">Read now</a></p>]]></content:encoded>
-</item>
-<item>
-<title>Bombardier cuts 2026 jet delivery, revenue forecasts after labor disruptions</title>
-<link>https://modemarketmunchies.com/articles/bombardier-cuts-2026-jet-delivery-revenue-forecasts-after-labor-disruptions</link>
-<guid isPermaLink="true">https://modemarketmunchies.com/articles/bombardier-cuts-2026-jet-delivery-revenue-forecasts-after-labor-disruptions</guid>
-<pubDate>Tue, 22 Dec 2026 19:35:46 +0000</pubDate>
-<dc:creator>Reuters</dc:creator>
-<category>Market News</category>
-<description>Canada's Bombardier on Tuesday lowered its 2026 aircraft delivery and revenue forecasts, citing operational disruptions at two of its Montreal-area sites before workers ratified a new labor agreement.</description>
-<enclosure url="https://media-platform-cms.vercel.app/api/media/file/jet.PNG" length="0" type="image/png"/>
-<media:content url="https://media-platform-cms.vercel.app/api/media/file/jet.PNG" medium="image" type="image/png"/>
-<content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/jet.PNG" alt="Bombardier cuts 2026 jet delivery, revenue forecasts after labor disruptions" width="600" style="max-width:100%;height:auto;"/><p>Canada's Bombardier on Tuesday lowered its 2026 aircraft delivery and revenue forecasts, citing operational disruptions at two of its Montreal-area sites before workers ratified a new labor agreement.</p><p><a href="https://modemarketmunchies.com/articles/bombardier-cuts-2026-jet-delivery-revenue-forecasts-after-labor-disruptions">Read now</a></p>]]></content:encoded>
 </item>
 </channel>
 </rss>
