@@ -5,7 +5,7 @@
 <link>https://modemarketmunchies.com/</link>
 <description>Form 4 filings and insider buying and selling, from Market Munchies.</description>
 <language>en-us</language>
-<lastBuildDate>Thu, 24 Dec 2026 08:12:07 -0500</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 14:46:14 -0500</lastBuildDate>
 <generator>mm_rss.py (stopgap)</generator>
 <ttl>60</ttl>
 <atom:link href="https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-insiders-rss.xml" rel="self" type="application/rss+xml"/>
@@ -56,18 +56,6 @@
 <enclosure url="https://media-platform-cms.vercel.app/api/media/file/Insiderbuy.png" length="0" type="image/png"/>
 <media:content url="https://media-platform-cms.vercel.app/api/media/file/Insiderbuy.png" medium="image" type="image/png"/>
 <content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/Insiderbuy.png" alt="OrbiMed Puts $8 Million Into Prelude's Raise and More Than Doubles Its Genesis Fund Stake" width="600" style="max-width:100%;height:auto;"/><p>Two OrbiMed funds bought 2,000,000 Prelude Therapeutics shares at $4.00 in a December public offering, taking 32% of the common stock sold. Here is how the position now stacks up.</p><p><a href="https://modemarketmunchies.com/articles/orbimed-puts-8-million-into-preludes-raise-and-more-than-doubles-its-genesis-fund-stake">Read now</a></p>]]></content:encoded>
-</item>
-<item>
-<title>CMCT's CIM Vehicle Puts $2.55 Million In, and Pays Up to Do It</title>
-<link>https://modemarketmunchies.com/articles/cmcts-cim-vehicle-puts-255-million-in-and-pays-up-to-do-it</link>
-<guid isPermaLink="true">https://modemarketmunchies.com/articles/cmcts-cim-vehicle-puts-255-million-in-and-pays-up-to-do-it</guid>
-<pubDate>Tue, 22 Dec 2026 23:30:00 +0000</pubDate>
-<dc:creator>Market Insiders</dc:creator>
-<category>Market Insiders</category>
-<description>A CIM vehicle reported by three CMCT directors added 438,712 shares, mostly through a $2.53M private placement priced 18.4% above its same-day market purchase.</description>
-<enclosure url="https://media-platform-cms.vercel.app/api/media/file/Insiderbuy.png" length="0" type="image/png"/>
-<media:content url="https://media-platform-cms.vercel.app/api/media/file/Insiderbuy.png" medium="image" type="image/png"/>
-<content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/Insiderbuy.png" alt="CMCT's CIM Vehicle Puts $2.55 Million In, and Pays Up to Do It" width="600" style="max-width:100%;height:auto;"/><p>A CIM vehicle reported by three CMCT directors added 438,712 shares, mostly through a $2.53M private placement priced 18.4% above its same-day market purchase.</p><p><a href="https://modemarketmunchies.com/articles/cmcts-cim-vehicle-puts-255-million-in-and-pays-up-to-do-it">Read now</a></p>]]></content:encoded>
 </item>
 </channel>
 </rss>
