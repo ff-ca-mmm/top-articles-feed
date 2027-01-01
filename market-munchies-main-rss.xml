@@ -5,7 +5,7 @@
 <link>https://modemarketmunchies.com/</link>
 <description>Markets, business and finance coverage from Market Munchies.</description>
 <language>en-us</language>
-<lastBuildDate>Fri, 01 Jan 2027 04:16:32 -0500</lastBuildDate>
+<lastBuildDate>Fri, 01 Jan 2027 12:55:24 -0500</lastBuildDate>
 <generator>mm_rss.py (stopgap)</generator>
 <ttl>60</ttl>
 <atom:link href="https://ff-ca-mmm.github.io/top-articles-feed/market-munchies-main-rss.xml" rel="self" type="application/rss+xml"/>
@@ -128,18 +128,6 @@
 <enclosure url="https://media-platform-cms.vercel.app/api/media/file/Soros-1600x900.avif" length="0" type="image/avif"/>
 <media:content url="https://media-platform-cms.vercel.app/api/media/file/Soros-1600x900.avif" medium="image" type="image/avif"/>
 <content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/Soros-1600x900.avif" alt="Soros plans family office oversight shift to philanthropic network, FT reports" width="600" style="max-width:100%;height:auto;"/><p>George Soros is reportedly reshaping his financial empire, reviving a famous name from his hedge fund days and dropping his own. The shake-up would also give son Alex direct oversight as the money moves under Soros' philanthropic network.</p><p><a href="https://modemarketmunchies.com/articles/soros-plans-family-office-oversight-shift-to-philanthropic-network-ft-reports">Read now</a></p>]]></content:encoded>
-</item>
-<item>
-<title>Dollar gains before Fed meeting minutes</title>
-<link>https://modemarketmunchies.com/articles/dollar-gains-before-fed-meeting-minutes</link>
-<guid isPermaLink="true">https://modemarketmunchies.com/articles/dollar-gains-before-fed-meeting-minutes</guid>
-<pubDate>Wed, 30 Dec 2026 18:30:00 +0000</pubDate>
-<dc:creator>Reuters</dc:creator>
-<category>Market News</category>
-<description>The dollar is ending 2026 on a tear, hitting a 22-month high against the euro and heading for its best year since 2015. Meanwhile, the yen sits in territory that could force Japan's hand, just as thin holiday trading raises the odds of big swings.</description>
-<enclosure url="https://media-platform-cms.vercel.app/api/media/file/dollar.jpeg" length="0" type="image/jpeg"/>
-<media:content url="https://media-platform-cms.vercel.app/api/media/file/dollar.jpeg" medium="image" type="image/jpeg"/>
-<content:encoded><![CDATA[<img src="https://media-platform-cms.vercel.app/api/media/file/dollar.jpeg" alt="Dollar gains before Fed meeting minutes" width="600" style="max-width:100%;height:auto;"/><p>The dollar is ending 2026 on a tear, hitting a 22-month high against the euro and heading for its best year since 2015. Meanwhile, the yen sits in territory that could force Japan's hand, just as thin holiday trading raises the odds of big swings.</p><p><a href="https://modemarketmunchies.com/articles/dollar-gains-before-fed-meeting-minutes">Read now</a></p>]]></content:encoded>
 </item>
 </channel>
 </rss>
